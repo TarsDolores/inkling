@@ -304,7 +304,17 @@ export function Settings() {
           <section className="settings-section settings-card topics-setting" id="topics">
             <div className="setting-copy"><h2>主题</h2></div>
             <div className="setting-control topic-settings-list">
-              {store.topics.map((topic) => <div className="topic-setting" key={topic.id}><input type="color" value={topic.color} aria-label={`${topic.name}颜色`} onChange={(event) => void store.updateTopic(topic.id, { color: event.target.value })} /><input value={topic.name} aria-label="主题名称" onChange={(event) => void store.updateTopic(topic.id, { name: event.target.value })} />{!topic.builtIn && <IconButton label="删除主题" onClick={() => { if (confirm(`删除“${topic.name}”？其中的文章会移到“闪念”。`)) void store.deleteTopic(topic.id) }}><Trash2 size={16} /></IconButton>}</div>)}
+              {store.topics.map((topic) => <div className="topic-setting" key={topic.id}><input type="color" value={topic.color} aria-label={`${topic.name}颜色`} onChange={(event) => void store.updateTopic(topic.id, { color: event.target.value })} /><input
+                key={`${topic.id}-${topic.name}`}
+                defaultValue={topic.name}
+                aria-label="主题名称"
+                onBlur={(event) => {
+                  const name = event.target.value.replace(/\s+/g, ' ').trim().slice(0, 24)
+                  if (!name || name === topic.name) { event.target.value = topic.name; return }
+                  void store.updateTopic(topic.id, { name })
+                }}
+                onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
+              />{!topic.builtIn && <IconButton label="删除主题" onClick={() => { if (confirm(`删除“${topic.name}”？其中的文章会移到“闪念”。`)) void store.deleteTopic(topic.id) }}><Trash2 size={16} /></IconButton>}</div>)}
               <div className="add-topic"><input type="color" value={newTopicColor} aria-label="新主题颜色" onChange={(event) => setNewTopicColor(event.target.value)} /><input id="new-topic-name" value={newTopic} onChange={(event) => setNewTopic(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void addTopic() }} placeholder="输入新主题名称" /><button onClick={() => void addTopic()}><Plus size={16} />创建</button></div>
             </div>
           </section>
